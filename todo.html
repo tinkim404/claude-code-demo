@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>할 일 목록</title>
+<style>
+  body {
+    font-family: -apple-system, "Segoe UI", sans-serif;
+    background: #f4f5f7;
+    display: flex;
+    justify-content: center;
+    padding: 40px 16px;
+    margin: 0;
+  }
+  .card {
+    background: #fff;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    padding: 24px;
+  }
+  h1 {
+    font-size: 20px;
+    margin: 0 0 16px;
+  }
+  form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  input[type="text"] {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #6366f1;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button:hover { background: #4f46e5; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 4px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  li:last-child { border-bottom: none; }
+  li span {
+    flex: 1;
+    font-size: 14px;
+  }
+  li.done span {
+    text-decoration: line-through;
+    color: #aaa;
+  }
+  li button.del {
+    background: none;
+    color: #d33;
+    font-size: 13px;
+    padding: 4px 8px;
+  }
+  li button.del:hover { background: #fee; }
+  .empty {
+    color: #999;
+    font-size: 13px;
+    text-align: center;
+    padding: 12px 0;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>📝 할 일 목록</h1>
+  <form id="form">
+    <input type="text" id="input" placeholder="할 일을 입력하세요" autocomplete="off">
+    <button type="submit">추가</button>
+  </form>
+  <ul id="list"></ul>
+</div>
+
+<script>
+  const STORAGE_KEY = "todo-items";
+  let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+  const form = document.getElementById("form");
+  const input = document.getElementById("input");
+  const list = document.getElementById("list");
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
+
+  function render() {
+    list.innerHTML = "";
+    if (items.length === 0) {
+      list.innerHTML = '<li class="empty">할 일이 없습니다</li>';
+      return;
+    }
+    items.forEach((item, i) => {
+      const li = document.createElement("li");
+      if (item.done) li.classList.add("done");
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = item.done;
+      checkbox.onchange = () => {
+        items[i].done = checkbox.checked;
+        save();
+        render();
+      };
+
+      const span = document.createElement("span");
+      span.textContent = item.text;
+
+      const del = document.createElement("button");
+      del.textContent = "삭제";
+      del.className = "del";
+      del.onclick = () => {
+        items.splice(i, 1);
+        save();
+        render();
+      };
+
+      li.append(checkbox, span, del);
+      list.appendChild(li);
+    });
+  }
+
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    items.push({ text, done: false });
+    input.value = "";
+    save();
+    render();
+  };
+
+  render();
+</script>
+</body>
+</html>
